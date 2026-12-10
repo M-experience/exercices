@@ -49,7 +49,7 @@ const gradeTxt=ev=>!ev?'':ev.scale==='lettres'?ev.letter:(String(ev.score).repla
 const redirect=()=>location.origin+location.pathname;
 function loginMsg(t,kind=''){$('loginMsg').innerHTML=t?`<div class="banner ${kind}">${t}</div>`:'';}
 function show(v){['vLoading','vLogin','vApp'].forEach(x=>$(x).hidden=x!==v);}
-$('btnGoogle').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect(),queryParams:{hd:'ecole-edm.fr',prompt:'select_account'}}});if(error)loginMsg(esc(error.message),'err');};
+$('btnGoogle').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:redirect(),queryParams:{prompt:'select_account'}}});if(error)loginMsg(esc(error.message),'err');};
 $('btnMagic').onclick=async()=>{const email=$('mlEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(email))return loginMsg('Indiquez votre adresse électronique.','err');
  $('btnMagic').disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirect(),shouldCreateUser:true}});$('btnMagic').disabled=false;
  loginMsg(error?esc(errMsg(error)):`Un lien de connexion vient d’être envoyé à <b>${esc(email)}</b>. Il est valable une heure et ne sert qu’une fois.`,error?'err':'ok');};
