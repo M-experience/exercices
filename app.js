@@ -202,7 +202,7 @@ async function route(){
 // ---------------- élève : accueil ----------------
 async function studentHome(main){
  const [as,atts,ovs,courses]=await Promise.all([
-  q(sb.from('assignments').select('*, courses(title, archived)').eq('published',true).order('position')),
+  (PREVIEW?q(sb.from('assignments').select('*, courses(title, archived)').order('position')):q(sb.from('assignments').select('*, courses(title, archived)').eq('published',true).order('position'))),
   q(sb.from('attempts').select('id, assignment_id, status, number, updated_at, submitted_at, preview').eq('student_id',ME.id).eq('preview',false)),
   q(sb.from('assignment_overrides').select('*').eq('student_id',ME.id)),
   q(sb.from('courses').select('id, title, archived'))]);
@@ -214,9 +214,9 @@ async function studentHome(main){
  const items=as.filter(a=>!a.courses?.archived).map(a=>{const due=ov[a.id]?.due_at||a.due_at;const st=statusOf(a,by[a.id],now,due);const locked=(a.prerequisite_id&&!done.has(a.prerequisite_id))||(a.opens_at&&new Date(a.opens_at)>now);return {a,due,st,locked,n:(by[a.id]||[]).filter(t=>t.status!=='abandonnee').length};});
  const rank=x=>x.st.k==='retard'?0:x.st.k==='encours'||x.st.k==='afaire'?1:x.st.k==='rendu'?2:3;
  items.sort((x,y)=>rank(x)-rank(y)||(x.due?new Date(x.due):Infinity)-(y.due?new Date(y.due):Infinity)||x.a.position-y.a.position);
- const card=x=>{const a=x.a,soon=x.due&&new Date(x.due)-now<3*86400000&&new Date(x.due)>now;return `<a class="card" href="#exercice-${a.id}"><span class="meta">${esc(a.courses?.title||'')}</span><h3>${esc(a.title)}</h3><div class="row" style="margin:0">${x.locked?'<span class="pill st-verrou">verrouillé</span>':pill(x.st)}${x.n?`<span class="meta">${x.n} tentative${x.n>1?'s':''}</span>`:''}</div><span class="meta">${x.due?(soon?'<b style="color:var(--err)">À rendre '+fmtDT(x.due)+'</b>':'À rendre '+fmtDT(x.due)):'Sans échéance'}</span></a>`;};
+ const card=x=>{const a=x.a,soon=x.due&&new Date(x.due)-now<3*86400000&&new Date(x.due)>now;return `<a class="card" href="#exercice-${a.id}"><span class="meta">${esc(a.courses?.title||'')}</span><h3>${esc(a.title)}</h3><div class="row" style="margin:0">${a.published?'':'<span class="pill st-avalider">brouillon, invisible pour les élèves</span>'}${x.locked?'<span class="pill st-verrou">verrouillé</span>':pill(x.st)}${x.n?`<span class="meta">${x.n} tentative${x.n>1?'s':''}</span>`:''}</div><span class="meta">${x.due?(soon?'<b style="color:var(--err)">À rendre '+fmtDT(x.due)+'</b>':'À rendre '+fmtDT(x.due)):'Sans échéance'}</span></a>`;};
  const todo=items.filter(x=>!['rendu','evalue'].includes(x.st.k)),fin=items.filter(x=>['rendu','evalue'].includes(x.st.k));
- main.innerHTML=`<h1>Mes exercices</h1>${PREVIEW?'<div class="banner">Mode aperçu : vous voyez l’application comme un élève ; vos essais ne comptent pas dans l’avancement.</div>':''}${pend.length?`<div class="banner">Inscription en attente de validation : ${pend.map(p=>esc(p.classes?.name)).join(', ')}.</div>`:''}
+ main.innerHTML=`<h1>Mes exercices</h1>${PREVIEW?'<div class="banner">Aperçu élève avec votre propre compte : vous voyez les exercices de vos cours comme un élève, brouillons compris ; vos essais ne comptent pas dans l’avancement. Pour voir exactement ce que voit un élève, ouvrez un compte élève de test depuis le menu en haut à droite.</div>':''}${ME.is_test?`<div class="banner ok">Vous êtes connecté·e comme <b>${esc(ME.full_name)}</b>, compte élève de test. Vous voyez exactement ce que voient les élèves de ses classes (exercices publiés seulement).${homeSession()?' Bouton « Revenir à mon compte » en haut.':''}</div>`:''}${pend.length?`<div class="banner">Inscription en attente de validation : ${pend.map(p=>esc(p.classes?.name)).join(', ')}.</div>`:''}
  ${items.length?'':`<p class="note">Aucun exercice pour le moment. Vos enseignants vous en affecteront dans vos cours${courses.length?' ('+courses.map(c=>esc(c.title)).join(', ')+')':''}.</p>`}
  ${todo.length?`<h2>À faire</h2><div class="cards">${todo.map(card).join('')}</div>`:''}${fin.length?`<h2>Rendus</h2><div class="cards">${fin.map(card).join('')}</div>`:''}`;
 }
@@ -243,6 +243,7 @@ async function exercisePage(main,aid){
  const last=mine.find(t=>t.status!=='abandonnee');
  main.innerHTML=`<p class="crumb"><a href="#">Mes exercices</a> · ${esc(a.courses?.title||'')}</p><h1>${esc(a.title)}</h1>
  <p class="note">${esc(ty.name)} · ${due?'À rendre '+fmtDT(due)+(new Date(due)<now?' (échéance passée'+(a.late_policy==='signale'?' : un rendu sera signalé en retard)':')'):'')+'':'Sans échéance'}${maxA?` · ${counted} / ${maxA} tentative${maxA>1?'s':''}`:''}</p>
+ ${!a.published?'<div class="banner">Brouillon : cet exercice n’est pas encore visible pour les élèves. Publiez-le depuis l’onglet Affectations du cours.</div>':''}
  ${a.instructions?`<div class="consigne">${esc(a.instructions)}</div>`:''}
  ${!preOk?`<div class="banner">Cet exercice se débloque quand vous aurez rendu « ${esc(pre?.title||'l’exercice préalable')} ».</div>`:''}
  ${a.opens_at&&new Date(a.opens_at)>now?`<div class="banner">Ouverture le ${fmtDT(a.opens_at)}.</div>`:''}
