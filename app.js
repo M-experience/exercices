@@ -141,7 +141,7 @@ async function boot(force){
  ME=me;
  if(!ME||!ME.active){
   show('vLogin');$('loginCols').hidden=true;
-  loginMsg(`<b>Votre compte (${esc(session.user.email)}) n’est pas encore ouvert dans Exercices.</b><br>Si vous êtes élève ou enseignant·e de l’EDM, il le sera dès la prochaine mise à jour depuis le portail. Sinon, demandez à votre enseignant·e une invitation ou un code d’inscription. <button type="button" class="link" onclick="sb.auth.signOut().then(()=>location.reload())">Se déconnecter</button>`);
+  loginMsg(`<b>Votre compte (${esc(session.user.email)}) n’est pas encore ouvert dans Exercices.</b><br>Si vous êtes à l’EDM, connectez-vous avec votre adresse @ecole-edm.fr (bouton Google ou lien par courriel) : votre compte s’ouvre aussitôt. Sinon, demandez à votre enseignant·e une invitation ou un code d’inscription. <button type="button" class="link" onclick="sb.auth.signOut().then(()=>location.reload())">Se déconnecter</button>`);
   return;
  }
  const af=await q(sb.from('app_settings').select('value').eq('key','affichage').maybeSingle()).catch(()=>null);
