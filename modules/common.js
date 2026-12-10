@@ -5,7 +5,7 @@ const MODES=['Procédural','Par spécification','Exploratoire'];
 const RELS=['Supervision','Délégation','Collégialité'];
 const COGS=['conscience mutuelle','typification','conceptualisation'];
 const CELLS=[
-[{n:'Prescrit',c:'supervision procédurale',d:'La manière de faire est établie et l’encadrement conduit les étapes en gardant la main sur les arbitrages.',e:'chaîne de montage, circuit du médicament, restauration rapide',a:[.2,1,.4]},
+[{n:'Orchestré',c:'supervision procédurale',d:'La manière de faire est établie et l’encadrement conduit les étapes en gardant la main sur les arbitrages.',e:'chaîne de montage, circuit du médicament, restauration rapide',a:[.2,1,.4]},
  {n:'De métier',c:'délégation procédurale',d:'La manière de faire est établie par la profession ; on confie la conduite à un professionnel qui arbitre et en répond.',e:'avis médical spécialisé, cabinet d’avocats, ébéniste restaurateur',a:[.3,1,.3]},
  {n:'Coutumier',c:'collégialité procédurale',d:'Une manière de faire établie, conduite ensemble selon des usages partagés.',e:'exploitation familiale, relève infirmière selon les usages du service, communauté de pratique',a:[1,.8,.1]}],
 [{n:'Piloté',c:'supervision par spécification',d:'Le résultat attendu est spécifié ; le commanditaire garde les arbitrages, par objectifs et indicateurs.',e:'plateforme de livraison, management par objectifs, centre d’appels',a:[.1,.4,1]},
