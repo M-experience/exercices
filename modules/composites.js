@@ -115,8 +115,8 @@ function drawFig(svg,cur,C){
 }
 
 function gridHTML(P,top){
- let g='<div></div>'+RELS.map(h=>`<div class="h">${h}</div>`).join('');
- CELLS.forEach((row,i)=>{g+=`<div class="r">${MODES[i]}</div>`+row.map((c,j)=>{const k=i*3+j,p=P?P[k]:0;const a=P?Math.min(.8,p*1.5):0;const dk=a>.42;return `<div class="cell${top===k?' top':''}" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${dk?'var(--bg)':'var(--ink)'}"><b>${c.n}</b><span>${P?Math.round(p*100)+' %':''}</span></div>`;}).join('');});
+ let g=window.STC.gridHead();
+ CELLS.forEach((row,i)=>{g+=window.STC.hrow(i)+row.map((c,j)=>{const k=i*3+j,p=P?P[k]:0;const a=P?Math.min(.8,p*1.5):0;const dk=a>.42;return `<div class="cell${top===k?' top':''}" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${dk?'var(--bg)':'var(--ink)'}"><b>${c.n}</b><span>${P?Math.round(p*100)+' %':''}</span></div>`;}).join('');});
  return g;
 }
 

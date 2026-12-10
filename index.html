@@ -127,10 +127,12 @@ a.card:hover{border-color:var(--ink)}
 .opt:hover:not(:disabled){border-color:var(--c)}
 .opt:disabled,.chip:disabled{opacity:1;cursor:default}
 .gridbox{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
-.gt{display:grid;grid-template-columns:5.6em repeat(3,minmax(0,1fr));gap:6px;font-size:13.5px}
-.gt .h{color:var(--rel);font-weight:600;text-align:center;align-self:end;padding-bottom:2px}
-.gt .r{color:var(--coop);font-weight:600;align-self:center;line-height:1.2}
-.cell{border-radius:8px;min-height:70px;padding:7px 6px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent;transition:background .35s;text-align:left}
+.gt{display:grid;grid-template-columns:6.4em repeat(3,minmax(0,1fr));gap:6px;font-size:13.5px}
+.gt .h{color:var(--rel);font-weight:600;text-align:center;align-self:end;padding-bottom:2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.gt .pict{width:64px;height:34px;flex:none}
+.gt.small .pict{width:72px;height:38px}
+.gt .r{color:var(--coop);font-weight:600;align-self:center;line-height:1.2;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.cell{border-radius:8px;min-height:70px;padding:7px 6px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border:2px solid transparent;transition:background .35s;text-align:center}
 .cell b{font-family:"EB Garamond",Georgia,serif;font-size:17px;line-height:1.05;hyphens:auto;overflow-wrap:anywhere}
 .cell span{font-size:13px;font-variant-numeric:tabular-nums}
 .cell.top{border-color:var(--cog)}
@@ -224,9 +226,9 @@ footer.app{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 30px;color:var
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=9"></script>
-<script src="modules/common.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="teacher.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="modules/common.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="teacher.js?v=10"></script>
 </body>
 </html>

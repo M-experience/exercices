@@ -70,8 +70,8 @@ function mount(el,ctx){
  const $=id=>el.querySelector('#'+id);
  $('cleQs').innerHTML=PARTS.map((P,pi)=>pi===3&&!OPTS.modulateurs?'':`<section class="part" style="--c:${P.c}"><h3><i style="background:${P.c}"></i>${P.t}</h3><p class="note">${P.p}</p>${Q.map((q,qi)=>q.p!==pi?'':`<div class="q" id="cleq${qi}" data-anchor="q${qi+1}" style="--c:${P.c}"><h4><small>Q${qi+1}</small>${q.q}</h4><details><summary>Pourquoi cette question ?</summary>${q.w}</details><div class="opts" role="group" aria-label="${esc(q.q)}">${q.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="${s.answers[qi].o===oi}" ${ro?'disabled':''}>${ic(o[0])}<div><b>${o[1]}</b><em>${o[2]}</em></div></button>`).join('')}</div><input class="prec" data-q="${qi}" value="${esc(s.answers[qi].t)}" ${ro?'disabled':''} placeholder="Précisez en quelques mots (facultatif)" aria-label="Précision pour la question ${qi+1}"></div>`).join('')}</section>`).join('');
  function grid(P,top,n,click){
-  let g='<div></div>'+RELS.map(h=>`<div class="h">${h}</div>`).join('');
-  CELLS.forEach((row,i)=>{g+=`<div class="r">${MODES[i]}</div>`+row.map((c,j)=>{const k=i*3+j,p=P?P[k]:0,a=n?Math.min(.85,p*1.6):0;const dk=a>.42;return `<${click?'button type="button"':'div'} class="cell${n&&k===top?' top':''}" data-k="${k}" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${dk?'var(--bg)':'var(--ink)'}" title="${c.c}"><b>${c.n}</b><span>${n&&P?Math.round(p*100)+' %':''}</span></${click?'button':'div'}>`;}).join('');});
+  let g=window.STC.gridHead();
+  CELLS.forEach((row,i)=>{g+=window.STC.hrow(i)+row.map((c,j)=>{const k=i*3+j,p=P?P[k]:0,a=n?Math.min(.85,p*1.6):0;const dk=a>.42;return `<${click?'button type="button"':'div'} class="cell${n&&k===top?' top':''}" data-k="${k}" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${dk?'var(--bg)':'var(--ink)'}" title="${c.c}"><b>${c.n}</b><span>${n&&P?Math.round(p*100)+' %':''}</span></${click?'button':'div'}>`;}).join('');});
   return g;
  }
  function render(){
@@ -124,8 +124,8 @@ function classSynthesis(el,rows){
  const cnt=Array(9).fill(0);let n=0;const tr={};
  rows.forEach(r=>{const res=r.result||{};if(res.cell_index!==null&&res.cell_index!==undefined){cnt[res.cell_index]++;n++;}(res.training||[]).forEach(t=>{tr[t.i]=tr[t.i]||{ok:0,n:0};tr[t.i].n++;if(t.ok)tr[t.i].ok++;});});
  const mx=Math.max(1,...cnt);
- let g='<div></div>'+RELS.map(h=>`<div class="h">${h}</div>`).join('');
- CELLS.forEach((row,i)=>{g+=`<div class="r">${MODES[i]}</div>`+row.map((c,j)=>{const k=i*3+j,a=cnt[k]/mx*.8;return `<div class="cell" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${a>.42?'var(--bg)':'var(--ink)'}"><b>${c.n}</b><span>${cnt[k]} élève${cnt[k]>1?'s':''}</span></div>`;}).join('');});
+ let g=window.STC.gridHead();
+ CELLS.forEach((row,i)=>{g+=window.STC.hrow(i)+row.map((c,j)=>{const k=i*3+j,a=cnt[k]/mx*.8;return `<div class="cell" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${a>.42?'var(--bg)':'var(--ink)'}"><b>${c.n}</b><span>${cnt[k]} élève${cnt[k]>1?'s':''}</span></div>`;}).join('');});
  const trs=Object.entries(tr).sort((a,b)=>a[0]-b[0]);
  el.innerHTML=`<h3>Synthèse de la classe</h3><p class="note">${n} tentative${n>1?'s':''} retenue${n>1?'s':''} avec un agencement désigné.</p><div class="gt">${g}</div>${trs.length?`<h4>Cas d’entraînement</h4><table class="tbl"><thead><tr><th>Cas</th><th>Réussite</th></tr></thead><tbody>${trs.map(([i,v])=>`<tr><td>${esc(PRESETS[i]?.[0]||'Cas '+i)}</td><td>${v.ok} / ${v.n}</td></tr>`).join('')}</tbody></table>`:''}`;
 }
