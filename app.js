@@ -144,6 +144,8 @@ async function boot(force){
   loginMsg(`<b>Votre compte (${esc(session.user.email)}) n’est pas encore ouvert dans Exercices.</b><br>Si vous êtes élève ou enseignant·e de l’EDM, il le sera dès la prochaine mise à jour depuis le portail. Sinon, demandez à votre enseignant·e une invitation ou un code d’inscription. <button type="button" class="link" onclick="sb.auth.signOut().then(()=>location.reload())">Se déconnecter</button>`);
   return;
  }
+ const af=await q(sb.from('app_settings').select('value').eq('key','affichage').maybeSingle()).catch(()=>null);
+ if(window.STC)window.STC.OPTS.modulateurs=!!af?.value?.modulateurs;
  try{VIEW=sessionStorage.getItem('exView')||'';}catch(e){}
  if(!isTeacher()||(VIEW==='enseignant'&&ME.role!=='admin'))VIEW='';
  PREVIEW=VIEW==='eleve';

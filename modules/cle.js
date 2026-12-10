@@ -1,7 +1,7 @@
 // Module « cle » : Clé des agencements. Reprend l'interface et le calcul de la page autonome ;
 // seul l'enregistrement change (tables ex_cle_*, rattachées à une tentative).
 (function(){
-const {CELLS,MODES,RELS,COGS,PARTS,Q,score,esc,ic,ensureIcons,ALGO}=window.STC;
+const {CELLS,MODES,RELS,COGS,PARTS,Q,score,esc,ic,ensureIcons,OPTS,shown,shownQ,ALGO}=window.STC;
 const PRESETS=[
 ['Chaîne de montage automobile',[0,0,0,0,0,0,1,1,0,0]],
 ['Avis médical spécialisé',[0,0,0,1,1,1,1,0,0,1]],
@@ -35,7 +35,8 @@ async function load(sb,id){
 
 function result(s){
  const sc=score(s.answers.map(x=>x.o));
- return {cell:sc.n?sc.cell.n:null,cell_index:sc.n?sc.top:null,probs:sc.n?sc.P.map(p=>+p.toFixed(4)):[],alerts:sc.n?sc.al:[],answered:sc.n,algo_version:'cle-1/'+ALGO};
+ const vis=shownQ();
+ return {cell:sc.n?sc.cell.n:null,cell_index:sc.n?sc.top:null,probs:sc.n?sc.P.map(p=>+p.toFixed(4)):[],alerts:sc.n?sc.al:[],answered:vis.filter(i=>s.answers[i].o!==null).length,expected:vis.length,algo_version:'cle-1/'+ALGO};
 }
 
 async function save(sb,id,s){
@@ -50,7 +51,7 @@ async function save(sb,id,s){
 }
 
 function anchors(s){
- return [{key:'activite',label:'Activité analysée'},...Q.map((q,i)=>({key:'q'+(i+1),label:'Q'+(i+1)+' - '+q.q}))];
+ return [{key:'activite',label:'Activité analysée'},...Q.map((q,i)=>({key:'q'+(i+1),label:'Q'+(i+1)+' - '+q.q})).filter((_,i)=>shown(i))];
 }
 
 function mount(el,ctx){
@@ -67,7 +68,7 @@ function mount(el,ctx){
  ${set.entrainement!==false&&!ro?`<details class="train"><summary>Cas d’entraînement : devinez l’agencement d’un cas type</summary><p class="note">Choisissez un cas, cliquez sur la case de la grille que vous pensez juste, puis comparez avec la réponse de la clé. Vos essais sont enregistrés avec la tentative.</p><div class="row"><select id="cleTrain"><option value="">Choisir un cas</option>${PRESETS.map((p,i)=>`<option value="${i}">${esc(p[0])}${s.training[i]?(s.training[i].success?' ✓':' ✗'):''}</option>`).join('')}</select><span class="note" id="cleTrainMsg"></span></div><div class="gt small" id="cleTrainGrid"></div></details>`:''}
  <div class="mod-wrap"><div id="cleQs"></div><aside class="mod-panel"><div class="gridbox"><div class="gt" id="cleGrid"></div><div class="res" id="cleRes"></div></div></aside></div></div>`;
  const $=id=>el.querySelector('#'+id);
- $('cleQs').innerHTML=PARTS.map((P,pi)=>`<section class="part" style="--c:${P.c}"><h3><i style="background:${P.c}"></i>${P.t}</h3><p class="note">${P.p}</p>${Q.map((q,qi)=>q.p!==pi?'':`<div class="q" id="cleq${qi}" data-anchor="q${qi+1}" style="--c:${P.c}"><h4><small>Q${qi+1}</small>${q.q}</h4><details><summary>Pourquoi cette question ?</summary>${q.w}</details><div class="opts" role="group" aria-label="${esc(q.q)}">${q.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="${s.answers[qi].o===oi}" ${ro?'disabled':''}>${ic(o[0])}<div><b>${o[1]}</b><em>${o[2]}</em></div></button>`).join('')}</div><input class="prec" data-q="${qi}" value="${esc(s.answers[qi].t)}" ${ro?'disabled':''} placeholder="Précisez en quelques mots (facultatif)" aria-label="Précision pour la question ${qi+1}"></div>`).join('')}</section>`).join('');
+ $('cleQs').innerHTML=PARTS.map((P,pi)=>pi===3&&!OPTS.modulateurs?'':`<section class="part" style="--c:${P.c}"><h3><i style="background:${P.c}"></i>${P.t}</h3><p class="note">${P.p}</p>${Q.map((q,qi)=>q.p!==pi?'':`<div class="q" id="cleq${qi}" data-anchor="q${qi+1}" style="--c:${P.c}"><h4><small>Q${qi+1}</small>${q.q}</h4><details><summary>Pourquoi cette question ?</summary>${q.w}</details><div class="opts" role="group" aria-label="${esc(q.q)}">${q.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="${s.answers[qi].o===oi}" ${ro?'disabled':''}>${ic(o[0])}<div><b>${o[1]}</b><em>${o[2]}</em></div></button>`).join('')}</div><input class="prec" data-q="${qi}" value="${esc(s.answers[qi].t)}" ${ro?'disabled':''} placeholder="Précisez en quelques mots (facultatif)" aria-label="Précision pour la question ${qi+1}"></div>`).join('')}</section>`).join('');
  function grid(P,top,n,click){
   let g='<div></div>'+RELS.map(h=>`<div class="h">${h}</div>`).join('');
   CELLS.forEach((row,i)=>{g+=`<div class="r">${MODES[i]}</div>`+row.map((c,j)=>{const k=i*3+j,p=P?P[k]:0,a=n?Math.min(.85,p*1.6):0;const dk=a>.42;return `<${click?'button type="button"':'div'} class="cell${n&&k===top?' top':''}" data-k="${k}" style="background:color-mix(in srgb,var(--ink) ${Math.round(a*100)}%,var(--card));color:${dk?'var(--bg)':'var(--ink)'}" title="${c.c}"><b>${c.n}</b><span>${n&&P?Math.round(p*100)+' %':''}</span></${click?'button':'div'}>`;}).join('');});
@@ -81,8 +82,8 @@ function mount(el,ctx){
   if(!sc.n){R.innerHTML='<p class="lab">La grille croise le mode de coopération (lignes) et la forme de coordination relationnelle (colonnes). Répondez aux questions.</p>';$('cleBarName').textContent='à déterminer';$('cleBarP').textContent='';return;}
   const c=sc.cell,pt=sc.order[0][0],sec=sc.order[1],scn=CELLS[Math.floor(sec[1]/3)][sec[1]%3];
   const k=s.answers[6].o;
-  const mods=[s.answers[8].o!==null?'Accès : '+Q[8].o[s.answers[8].o][1].toLowerCase():'',s.answers[9].o!==null?'Autorité : '+Q[9].o[s.answers[9].o][1].toLowerCase():''].filter(Boolean);
-  const left=Q.length-sc.n;
+  const mods=!OPTS.modulateurs?[]:[s.answers[8].o!==null?'Accès : '+Q[8].o[s.answers[8].o][1].toLowerCase():'',s.answers[9].o!==null?'Autorité : '+Q[9].o[s.answers[9].o][1].toLowerCase():''].filter(Boolean);
+  const left=shownQ().filter(i=>s.answers[i].o===null).length;
   R.innerHTML=`<p class="lab">Agencement le plus probable${left?` (encore ${left} question${left>1?'s':''})`:''}</p><p class="big">${c.n}</p><p class="comp">${c.c}</p><div class="meter" aria-label="Confiance"><i style="width:${Math.round(pt*100)}%"></i></div><p>${c.d}</p><p><b>Exemples :</b> ${c.e}.</p><p><b>Forme cognitive attendue :</b> ${COGS[c.a.indexOf(Math.max(...c.a))]}${k!==null?` ; déclarée : ${COGS[k]}`:''}.</p>${mods.length?`<p>${mods.map(t=>`<span class="tag">${t}</span>`).join('')}</p>`:''}${sc.al.map(t=>`<div class="alert">${t}</div>`).join('')}<p class="lab">Ensuite : ${scn.n} (${Math.round(sec[0]*100)} %).</p>`;
   $('cleBarName').textContent=c.n;$('cleBarP').textContent=Math.round(pt*100)+' %';
  }

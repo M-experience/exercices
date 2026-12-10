@@ -110,5 +110,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ic=id=>`<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#${id}"/></svg>`;
 function ensureIcons(){if(!document.getElementById('i-recette')){const d=document.createElement('div');d.innerHTML=ICONS;document.body.prepend(d.firstChild);}}
 
-window.STC={MODES,RELS,COGS,CELLS,PARTS,Q,score,esc,ic,ensureIcons,ALGO:'stc-1'};
+// réglage d'administration (app_settings 'affichage'), chargé au démarrage par app.js
+const OPTS={modulateurs:false};
+const shown=qi=>OPTS.modulateurs||Q[qi].p!==3;
+const shownQ=()=>Q.map((_,i)=>i).filter(shown);
+window.STC={MODES,RELS,COGS,CELLS,PARTS,Q,score,esc,ic,ensureIcons,OPTS,shown,shownQ,ALGO:'stc-1'};
 })();
