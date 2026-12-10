@@ -403,4 +403,6 @@ function downloadCSV(name,rows){
  const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=name;l.click();URL.revokeObjectURL(u);
 }
 
+// connexion Google masquée tant qu'elle n'est pas configurée
+if(!CFG.google){$('btnGoogle').hidden=true;const n=$('btnGoogle').previousElementSibling;if(n)n.textContent='Sans mot de passe : saisissez votre adresse @ecole-edm.fr, vous recevrez un lien de connexion.';const l=document.querySelector('label[for=mlEmail]');if(l)l.textContent='Votre adresse @ecole-edm.fr';}
 window.addEventListener('load',()=>{boot();});
