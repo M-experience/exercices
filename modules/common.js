@@ -2,18 +2,18 @@
 // Vocabulaire conforme aux décisions de décembre 2026.
 (function(){
 const MODES=['Procédural','Par spécification','Exploratoire'];
-const RELS=['Direction','Délégation','Conduite partagée'];
+const RELS=['Supervision','Délégation','Collégialité'];
 const COGS=['conscience mutuelle','typification','conceptualisation'];
 const CELLS=[
-[{n:'Prescrit',c:'direction procédurale',d:'La manière de faire est établie et l’encadrement conduit les étapes en gardant la main sur les arbitrages.',e:'chaîne de montage, circuit du médicament, restauration rapide',a:[.2,1,.4]},
+[{n:'Prescrit',c:'supervision procédurale',d:'La manière de faire est établie et l’encadrement conduit les étapes en gardant la main sur les arbitrages.',e:'chaîne de montage, circuit du médicament, restauration rapide',a:[.2,1,.4]},
  {n:'De métier',c:'délégation procédurale',d:'La manière de faire est établie par la profession ; on confie la conduite à un professionnel qui arbitre et en répond.',e:'avis médical spécialisé, cabinet d’avocats, ébéniste restaurateur',a:[.3,1,.3]},
- {n:'Coutumier',c:'conduite partagée procédurale',d:'Une manière de faire établie, conduite ensemble selon des usages partagés.',e:'exploitation familiale, relève infirmière selon les usages du service, communauté de pratique',a:[1,.8,.1]}],
-[{n:'Piloté',c:'direction par spécification',d:'Le résultat attendu est spécifié ; le commanditaire garde les arbitrages, par objectifs et indicateurs.',e:'plateforme de livraison, management par objectifs, centre d’appels',a:[.1,.4,1]},
+ {n:'Coutumier',c:'collégialité procédurale',d:'Une manière de faire établie, conduite ensemble selon des usages partagés.',e:'exploitation familiale, relève infirmière selon les usages du service, communauté de pratique',a:[1,.8,.1]}],
+[{n:'Piloté',c:'supervision par spécification',d:'Le résultat attendu est spécifié ; le commanditaire garde les arbitrages, par objectifs et indicateurs.',e:'plateforme de livraison, management par objectifs, centre d’appels',a:[.1,.4,1]},
  {n:'Par la commande',c:'délégation par spécification',d:'Le résultat attendu est spécifié ; on confie la réalisation à un prestataire qui arbitre dans le périmètre convenu et en répond.',e:'sous-traitance d’un lot de bâtiment, logiciel au forfait, traiteur pour un mariage',a:[.1,.4,1]},
- {n:'Partenarial',c:'conduite partagée par spécification',d:'Le résultat est défini et arbitré en commun entre partenaires qui répondent ensemble.',e:'groupement d’artisans sur un marché public, alliance, coentreprise',a:[.4,.3,1]}],
-[{n:'Inspiré',c:'direction exploratoire',d:'Rien n’est fixé à l’avance ; une personne conduit l’exploration et arbitre chemin faisant.',e:'start-up autour de son fondateur, chef créatif, chorégraphe',a:[1,.2,.3]},
+ {n:'Partenarial',c:'collégialité par spécification',d:'Le résultat est défini et arbitré en commun entre partenaires qui répondent ensemble.',e:'groupement d’artisans sur un marché public, alliance, coentreprise',a:[.4,.3,1]}],
+[{n:'Inspiré',c:'supervision exploratoire',d:'Rien n’est fixé à l’avance ; une personne conduit l’exploration et arbitre chemin faisant.',e:'start-up autour de son fondateur, chef créatif, chorégraphe',a:[1,.2,.3]},
  {n:'D’exploration mandatée',c:'délégation exploratoire',d:'Rien n’est fixé à l’avance ; on confie l’exploration à un chercheur ou un artiste qui arbitre et en répond.',e:'laboratoire sur contrat de recherche, commande artistique ouverte, contrat doctoral',a:[.3,.5,1]},
- {n:'Par projet de conception',c:'conduite partagée exploratoire',d:'Rien n’est fixé à l’avance ; les partenaires explorent ensemble et arbitrent en commun.',e:'studio de jeu vidéo, agence de design, logiciel libre',a:[1,.1,.8]}]];
+ {n:'Par projet de conception',c:'collégialité exploratoire',d:'Rien n’est fixé à l’avance ; les partenaires explorent ensemble et arbitrent en commun.',e:'studio de jeu vidéo, agence de design, logiciel libre',a:[1,.1,.8]}]];
 const PARTS=[
 {t:'Coopération',c:'var(--coop)',p:'Sur quoi le travail s’appuie-t-il, et comment juge-t-on sa valeur ? Ces trois questions situent le mode de coopération (les lignes de la grille).'},
 {t:'Coordination relationnelle',c:'var(--rel)',p:'Qui conduit la réalisation, arbitre en cours de travail et en répond ? Ces trois questions situent la forme relationnelle (les colonnes).'},
@@ -32,7 +32,7 @@ const Q=[
  ['i-regle','On applique la règle prévue','la procédure d’urgence, le geste appris pour ce cas'],
  ['i-renego','On renégocie le résultat','avenant au contrat, nouvel objectif, délai revu'],
  ['i-chemin','C’est normal, il fait partie du travail','l’imprévu relance l’exploration et change la cible']]},
-{p:1,k:'rel',q:'Qui conduit les étapes de la réalisation ?',w:'Direction : le commanditaire conduit lui-même les étapes. Délégation : il en confie la conduite. Conduite partagée : les partenaires conduisent ensemble.',o:[
+{p:1,k:'rel',q:'Qui conduit les étapes de la réalisation ?',w:'Supervision : le commanditaire conduit lui-même les étapes. Délégation : il en confie la conduite. Collégialité : les partenaires conduisent ensemble.',o:[
  ['i-dir','Le commanditaire ou son encadrement','le chef d’atelier enchaîne les postes, la fondatrice décide de chaque étape'],
  ['i-confie','Un réalisateur à qui on l’a confiée','le chirurgien, l’entreprise de plomberie, le laboratoire mandaté'],
  ['i-ensemble','Les partenaires, ensemble','les artisans du groupement, l’équipe du studio, la famille']]},
@@ -56,7 +56,7 @@ const Q=[
  ['i-presence','Surtout en présence','atelier, bloc opératoire, chantier'],
  ['i-distance','Surtout à distance, en direct','visioconférence, appels'],
  ['i-async','Surtout en différé','messagerie, tickets, documents partagés']]},
-{p:3,k:'aut',q:'Quel est le poids relatif des acteurs dans les décisions ?',w:'Le gradient d’autorité est distinct de la conduite : une conduite partagée peut être inégale.',o:[
+{p:3,k:'aut',q:'Quel est le poids relatif des acteurs dans les décisions ?',w:'Le gradient d’autorité est distinct de la forme relationnelle : une collégialité peut être inégale.',o:[
  ['i-hier','Hiérarchie','un acteur l’emporte nettement'],
  ['i-heter','Hétérarchie','le poids varie selon les questions'],
  ['i-parite','Parité','chacun pèse autant']]}];
