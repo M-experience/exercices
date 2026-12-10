@@ -88,9 +88,9 @@ TEACH.editor=async function(box,c,a,as,cls,targets){
  <div><label class="f" for="edPre">Préalable</label><select id="edPre"><option value="">aucun</option>${as.filter(x=>!a||x.id!==a.id).map(x=>`<option value="${x.id}" ${v.prerequisite_id===x.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div>
  <div><label class="f" for="edScale">Échelle d’évaluation</label><select id="edScale"><option value="sur20" ${v.grading_scale==='sur20'?'selected':''}>note sur 20</option><option value="lettres" ${v.grading_scale==='lettres'?'selected':''}>lettres A+, A, B+, B, C</option></select></div>
  <div><label class="f" for="edVis">Visibilité de l’évaluation</label><select id="edVis"><option value="main" ${v.eval_visibility==='main'?'selected':''}>publiée à la main</option><option value="auto" ${v.eval_visibility==='auto'?'selected':''}>dès la saisie</option></select></div>
- <div><label class="f">Courriels</label><label class="row" style="margin:0"><input type="checkbox" id="edNotify" ${v.notify_new?'checked':''}> annoncer l’exercice à la publication</label><label class="row" style="margin:0"><input type="checkbox" id="edRappel" ${v.settings?.rappel?'checked':''}> rappel deux jours avant l’échéance</label><label class="row" style="margin:0"><input type="checkbox" id="edNotEval" ${v.notify_eval?'checked':''}> prévenir l’élève quand l’évaluation est publiée</label></div></div>
+ <div><label class="f">Courriels</label><label class="row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="edNotify" ${v.notify_new?'checked':''}> annoncer l’exercice à la publication</label><label class="row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="edRappel" ${v.settings?.rappel?'checked':''}> rappel deux jours avant l’échéance</label><label class="row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="edNotEval" ${v.notify_eval?'checked':''}> prévenir l’élève quand l’évaluation est publiée</label></div></div>
  <h4>Paramètres propres à l’exercice</h4><div id="edSettings" class="grid2"></div>
- <div class="row"><button type="button" class="pri" id="edSave">${a?'Enregistrer':'Créer (en brouillon)'}</button><button type="button" id="edCancel">Annuler</button></div></div>`;
+ <div class="row">${a?`<button type="button" class="pri" id="edSave">Enregistrer</button>`:`<button type="button" class="pri" id="edSavePub">Créer et publier</button><button type="button" id="edSave">Créer en brouillon</button>`}<button type="button" id="edCancel">Annuler</button></div></div>`;
  const drawSettings=()=>{const t=T[$('edType').value];$('edTypeDesc').textContent=t?.description||'';const props=t?.settings_schema?.properties||{};const cur=a&&a.type_code===t.code?v.settings||{}:{};
   $('edSettings').innerHTML=Object.entries(props).map(([k,p])=>{const val=cur[k]!==undefined?cur[k]:p.default;
    if(p.type==='boolean')return `<label class="row"><input type="checkbox" data-set="${k}" data-type="boolean" ${val?'checked':''}> ${esc(p.title||k)}</label>`;
@@ -99,7 +99,7 @@ TEACH.editor=async function(box,c,a,as,cls,targets){
    return `<div><label class="f">${esc(p.title||k)}</label><input data-set="${k}" value="${esc(val??'')}"></div>`;}).join('')||'<p class="note">Aucun paramètre.</p>';};
  drawSettings();$('edType').onchange=drawSettings;
  $('edCancel').onclick=()=>box.innerHTML='';
- $('edSave').onclick=async()=>{
+ const saveEd=async(publish)=>{
   const t=T[$('edType').value];const props=t.settings_schema?.properties||{};const settings={};
   box.querySelectorAll('[data-set]').forEach(i=>{const p=props[i.dataset.set]||{};let x=i.dataset.type==='boolean'?i.checked:i.dataset.type==='number'?(i.value===''?null:+i.value):i.value;if(i.dataset.type==='number'&&x!==null){if(p.minimum!==undefined)x=Math.max(p.minimum,x);if(p.maximum!==undefined)x=Math.min(p.maximum,x);}settings[i.dataset.set]=x;});
   settings.rappel=$('edRappel').checked;
@@ -113,8 +113,14 @@ TEACH.editor=async function(box,c,a,as,cls,targets){
   await sb.from('assignment_classes').delete().eq('assignment_id',id);
   const ch=[...box.querySelectorAll('.edCls:checked')].map(i=>({assignment_id:id,class_id:i.value}));
   if(ch.length){const {error}=await sb.from('assignment_classes').insert(ch);if(error)return toast(errMsg(error));}
-  toast(a?'Affectation enregistrée':'Affectation créée en brouillon : publiez-la pour que les élèves la voient.',5000);route();
+  if(publish){const {error}=await sb.from('assignments').update({published:true}).eq('id',id);if(error)return toast(errMsg(error));
+   if(row.notify_new){const r=await sb.functions.invoke('notify',{body:{kind:'nouvel_exercice',assignment_id:id}});toast(r.data?.sent?`Exercice créé et publié ; ${r.data.sent} courriel${r.data.sent>1?'s':''} envoyé${r.data.sent>1?'s':''}.`:'Exercice créé et publié.',5000);}
+   else toast('Exercice créé et publié : les élèves le voient.',5000);
+   return route();}
+  toast(a?'Affectation enregistrée':'Affectation créée en brouillon : vérifiez-la avec l’aperçu, puis publiez-la pour que les élèves la voient.',6000);route();
  };
+ $('edSave').onclick=()=>saveEd(false);
+ if($('edSavePub'))$('edSavePub').onclick=()=>saveEd(true);
 };
 
 // ---------------- tableau d'avancement ----------------
