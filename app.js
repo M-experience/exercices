@@ -24,10 +24,10 @@ function loadModule(code){
 }
 
 // ---------------- état ----------------
-let ME=null,BOOTED=false,PREVIEW=false;
+let ME=null,BOOTED=false,PREVIEW=false,VIEW='';   // VIEW : '' (rôle réel), 'enseignant' (admin vu comme enseignant), 'eleve' (aperçu élève)
 let WS=null;            // espace de travail ouvert (tentative en cours)
 let TYPES=null;
-const role=()=>ME?(PREVIEW?'etudiant':ME.role):null;
+const role=()=>ME?(PREVIEW?'etudiant':(ME.role==='admin'&&VIEW==='enseignant'?'enseignant':ME.role)):null;
 const isTeacher=()=>ME&&(ME.role==='enseignant'||ME.role==='admin');
 async function types(){if(!TYPES){const d=await q(sb.from('exercise_types').select('*').order('position'));TYPES={};d.forEach(t=>TYPES[t.code]=t);}return TYPES;}
 
@@ -59,7 +59,7 @@ $('btnForgot').onclick=async()=>{const email=$('lgEmail').value.trim();if(!email
  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:redirect()});loginMsg(error?esc(error.message):'Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé (valable une heure).',error?'err':'ok');};
 $('btnNewPass').onclick=async()=>{const a=$('np1').value,b=$('np2').value;if(a.length<10)return loginMsg('Le mot de passe doit compter au moins 10 caractères.','err');if(a!==b)return loginMsg('Les deux saisies diffèrent.','err');
  const {error}=await sb.auth.updateUser({password:a});if(error)return loginMsg(/weak|pwned|leak/i.test(error.message)?'Ce mot de passe figure dans des fuites connues : choisissez-en un autre.':esc(error.message),'err');$('newPassBox').hidden=true;toast('Mot de passe enregistré');boot(true);};
-$('btnLogout').onclick=async()=>{await flushWS();await sb.auth.signOut();location.hash='';location.reload();};
+$('btnLogout').onclick=async()=>{await flushWS();if(ME&&ME.is_test&&homeSession())return goHome();await sb.auth.signOut({scope:'local'});try{localStorage.removeItem('exHome');sessionStorage.removeItem('exView');}catch(e){}location.hash='';location.reload();};
 
 // inscription par code de classe : #inscription-EX7K2Q
 function signupCode(){try{return localStorage.getItem('exSignup')||'';}catch(e){return '';}}
@@ -144,8 +144,10 @@ async function boot(force){
   loginMsg(`<b>Votre compte (${esc(session.user.email)}) n’est pas encore ouvert dans Exercices.</b><br>Si vous êtes élève ou enseignant·e de l’EDM, il le sera dès la prochaine mise à jour depuis le portail. Sinon, demandez à votre enseignant·e une invitation ou un code d’inscription. <button type="button" class="link" onclick="sb.auth.signOut().then(()=>location.reload())">Se déconnecter</button>`);
   return;
  }
- try{PREVIEW=sessionStorage.getItem('exPreview')==='1'&&isTeacher();}catch(e){}
- $('whoName').textContent=ME.full_name||ME.email;
+ try{VIEW=sessionStorage.getItem('exView')||'';}catch(e){}
+ if(!isTeacher()||(VIEW==='enseignant'&&ME.role!=='admin'))VIEW='';
+ PREVIEW=VIEW==='eleve';
+ $('whoName').textContent=(ME.full_name||ME.email)+(ME.is_test?' (test)':'');
  show('vApp');
  sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',ME.id).then(()=>{});
  route();
@@ -166,9 +168,10 @@ function navFor(){
 }
 function setNav(cur){
  $('nav').innerHTML=navFor().map(([h,l])=>`<a href="${h}" ${cur===h?'aria-current="page"':''}>${l}</a>`).join('');
- $('btnPreview').hidden=!PREVIEW;
+ $('btnPreview').hidden=!PREVIEW&&!(ME.is_test&&homeSession());
+ $('btnPreview').textContent=ME.is_test&&homeSession()?'Revenir à mon compte':'Quitter l’aperçu';
 }
-$('btnPreview').onclick=()=>{PREVIEW=false;try{sessionStorage.setItem('exPreview','0');}catch(e){}location.hash='#cours';route();};
+$('btnPreview').onclick=()=>{if(ME.is_test&&homeSession())return goHome();setView('');};
 async function route(){
  await flushWS();closeWS();
  const h=location.hash.replace(/^#/,'');
@@ -186,7 +189,7 @@ async function route(){
   else if(page==='cours'&&isTeacher()&&!PREVIEW)await (arg?TEACH.course(main,arg):TEACH.courses(main));
   else if(page==='affectation'&&isTeacher())await TEACH.assignment(main,arg);
   else if(page==='eleve'&&isTeacher())await TEACH.student(main,arg);
-  else if(page==='admin'&&ME.role==='admin')await ADMIN.page(main,arg);
+  else if(page==='admin'&&role()==='admin')await ADMIN.page(main,arg);
   else if(page==='invitation'||page==='inscription'){location.replace('#');}
   else main.innerHTML='<p>Page introuvable. <a href="#">Retour à l’accueil</a></p>';
  }catch(e){console.error(e);main.innerHTML=`<div class="banner err">Erreur : ${esc(errMsg(e))}</div><p><a href="#">Retour à l’accueil</a></p>`;}
@@ -379,7 +382,7 @@ async function profilePage(main){
  <div class="panel"><h3 style="margin-top:0">Mot de passe</h3><p class="note">Facultatif pour les comptes de l’EDM (connexion Google ou par lien).</p><div class="grid2"><div><label class="f" for="pfP1">Nouveau mot de passe (10 caractères au moins)</label><input id="pfP1" type="password" autocomplete="new-password"></div><div><label class="f" for="pfP2">Confirmation</label><input id="pfP2" type="password" autocomplete="new-password"></div></div><div class="row"><button type="button" id="pfPass">Changer le mot de passe</button></div></div>
  <div class="panel"><h3 style="margin-top:0">Mes données</h3><p class="note">Téléchargez toutes les données vous concernant (profil, classes, tentatives et leur contenu, évaluations publiées).</p><button type="button" id="pfExport">Exporter mes données (JSON)</button></div>`;
  $('pfSave').onclick=async()=>{const {error}=await sb.from('profiles').update({full_name:$('pfName').value.trim(),etablissement:$('pfEtab').value.trim()}).eq('id',ME.id);if(error)return toast(errMsg(error));ME.full_name=$('pfName').value.trim();ME.etablissement=$('pfEtab').value.trim();$('whoName').textContent=ME.full_name||ME.email;toast('Enregistré');};
- if($('pfPreview'))$('pfPreview').onclick=()=>{PREVIEW=true;try{sessionStorage.setItem('exPreview','1');}catch(e){}location.hash='#';route();};
+ if($('pfPreview'))$('pfPreview').onclick=()=>setView('eleve');
  $('pfPass').onclick=async()=>{const a=$('pfP1').value;if(a.length<10)return toast('10 caractères au moins');if(a!==$('pfP2').value)return toast('Les deux saisies diffèrent');const {error}=await sb.auth.updateUser({password:a});toast(error?(/weak|pwned|leak/i.test(error.message)?'Mot de passe présent dans des fuites connues : choisissez-en un autre.':errMsg(error)):'Mot de passe changé');};
  $('pfExport').onclick=async()=>{
   const atts=await q(sb.from('attempts').select('*, assignments(title, type_code, courses(title)), evaluations(*)').eq('student_id',ME.id));
@@ -388,6 +391,63 @@ async function profilePage(main){
   const b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download='exercices-mes-donnees.json';l.click();URL.revokeObjectURL(u);
  };
 }
+
+// ---------------- menu de comptes : vue (admin, enseignant, élève) et comptes élèves de test ----------------
+function homeSession(){try{return JSON.parse(localStorage.getItem('exHome')||'null');}catch(e){return null;}}
+function setView(v){VIEW=v;PREVIEW=v==='eleve';try{sessionStorage.setItem('exView',v);}catch(e){}closeAcct();location.hash=v==='eleve'?'#':'#cours';route();}
+async function goHome(){
+ const h=homeSession();if(!h)return;await flushWS();closeWS();
+ const {error}=await sb.auth.setSession({access_token:h.access_token,refresh_token:h.refresh_token});
+ try{localStorage.removeItem('exHome');sessionStorage.removeItem('exView');}catch(e){}
+ if(error){await sb.auth.signOut({scope:'local'});toast('Session de votre compte expirée : reconnectez-vous.',6000);}
+ location.hash='#cours';location.reload();
+}
+async function openTestAccount(id){
+ await flushWS();
+ const {data:{session}}=await sb.auth.getSession();
+ if(!ME.is_test){try{localStorage.setItem('exHome',JSON.stringify({access_token:session.access_token,refresh_token:session.refresh_token,name:ME.full_name||ME.email}));}catch(e){return toast('Stockage local indisponible : impossible de changer de compte.');}}
+ const {data,error}=await sb.functions.invoke('test-accounts',{body:{action:'login',user_id:id}});
+ if(error||!data?.token_hash){const j=await error?.context?.json?.().catch(()=>null);return toast(j?.error||data?.error||'Ouverture impossible');}
+ const r=await sb.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});
+ if(r.error)return toast(errMsg(r.error));
+ try{sessionStorage.removeItem('exView');}catch(e){}
+ location.hash='#';location.reload();
+}
+function closeAcct(){const m=$('acctMenu');if(m)m.hidden=true;$('btnAcct').setAttribute('aria-expanded','false');}
+async function openAcct(){
+ const m=$('acctMenu');m.hidden=false;$('btnAcct').setAttribute('aria-expanded','true');
+ const h=homeSession(),real=ME.role,lab={etudiant:'élève',enseignant:'enseignant·e',admin:'administrateur·rice'};
+ let html=`<p style="margin:0"><b>${esc(ME.full_name||ME.email)}</b>${ME.is_test?' <span class="tag">test</span>':''}<br><span class="note">${esc(ME.email)} · ${lab[real]}</span></p>`;
+ if(ME.is_test&&h)html+=`<button type="button" class="pri" id="acHome" style="width:100%;margin-top:10px">Revenir à mon compte (${esc(h.name)})</button>`;
+ if(isTeacher()){
+  const opts=[...(real==='admin'?[['','Administrateur','tout voir et tout gérer']]:[]),[real==='admin'?'enseignant':'','Enseignant','mes cours, sans l’administration'],['eleve','Élève (aperçu)','mes exercices comme un élève']];
+  const cur=PREVIEW?'eleve':(real==='admin'&&VIEW==='enseignant'?'enseignant':'');
+  html+=`<h4>Voir l’application en tant que</h4>${opts.map(([v,l,d])=>`<button type="button" class="acv${v===cur?' on':''}" data-view="${v}"><b>${l}</b><span class="note">${d}</span></button>`).join('')}`;
+ }
+ if(real==='admin'&&!ME.is_test){
+  html+=`<h4>Comptes élèves de test</h4><div id="acTests" class="note">Chargement…</div>
+  <details><summary class="note" style="cursor:pointer">Créer un élève de test</summary><label class="f" for="acTName">Nom</label><input id="acTName" value="Élève test"><label class="f" for="acTCls">Classe</label><select id="acTCls" style="width:100%"></select><div class="row"><button type="button" class="pri" id="acTGo">Créer et ouvrir</button></div><p class="note">Le compte ne reçoit aucun courriel ; il est signalé « test » et exclu des taux de rendu et des synthèses.</p></details>`;
+ }
+ html+=`<div class="row" style="justify-content:space-between;margin-top:12px"><a href="#profil" id="acProfil">Mon compte</a><button type="button" class="link" id="acClose">Fermer</button></div>`;
+ m.innerHTML=html;
+ if($('acHome'))$('acHome').onclick=goHome;
+ m.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+ $('acClose').onclick=closeAcct;$('acProfil').onclick=closeAcct;
+ if($('acTests')){
+  const {data,error}=await sb.functions.invoke('test-accounts',{body:{action:'list'}});
+  const L=data?.accounts||[];
+  $('acTests').innerHTML=error?'Liste indisponible.':L.length?L.map(a=>`<button type="button" class="acv" data-test="${a.id}"><b>${esc(a.full_name||'Élève test')}</b><span class="note">${a.classes.length?esc(a.classes.join(', ')):'aucune classe'} · ouvrir</span></button>`).join(''):'Aucun pour le moment.';
+  $('acTests').querySelectorAll('[data-test]').forEach(b=>b.onclick=()=>openTestAccount(b.dataset.test));
+  const cls=await q(sb.from('classes').select('id, name, year, source').order('year',{ascending:false}).order('name')).catch(()=>[]);
+  $('acTCls').innerHTML=`<option value="">aucune pour l’instant</option>`+cls.map(c=>`<option value="${c.id}">${esc(c.name)} (${c.year}-${c.year+1}${c.source==='cours'?', classe de cours':''})</option>`).join('');
+  $('acTGo').onclick=async()=>{$('acTGo').disabled=true;const {data:d,error:e}=await sb.functions.invoke('test-accounts',{body:{action:'create',full_name:$('acTName').value,class_id:$('acTCls').value||null}});
+   if(e||!d?.id){$('acTGo').disabled=false;const j=await e?.context?.json?.().catch(()=>null);return toast(j?.error||'Création impossible');}
+   openTestAccount(d.id);};
+ }
+}
+$('btnAcct').onclick=e=>{e.stopPropagation();$('acctMenu').hidden?openAcct():closeAcct();};
+document.addEventListener('click',e=>{const m=$('acctMenu');if(m&&!m.hidden&&!m.contains(e.target)&&e.target!==$('btnAcct'))closeAcct();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAcct();});
 
 // ---------------- retours ----------------
 $('btnFeedback').onclick=async()=>{

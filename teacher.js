@@ -11,7 +11,7 @@ TEACH.courses=async function(main){
  const mine=await q(sb.from('course_teachers').select('role, courses(*)').eq('teacher_id',ME.id));
  let all=mine.map(r=>({...r.courses,myrole:r.role}));
  let others=[];
- if(ME.role==='admin'){const ids=new Set(all.map(c=>c.id));others=(await q(sb.from('courses').select('*').order('created_at',{ascending:false}))).filter(c=>!ids.has(c.id));}
+ if(role()==='admin'){const ids=new Set(all.map(c=>c.id));others=(await q(sb.from('courses').select('*').order('created_at',{ascending:false}))).filter(c=>!ids.has(c.id));}
  const counts=await q(sb.from('assignments').select('course_id, published'));
  const nA={};counts.forEach(r=>nA[r.course_id]=(nA[r.course_id]||0)+1);
  const card=c=>`<a class="card" href="#cours-${c.id}"><span class="meta">${c.year}-${c.year+1}${c.archived?' · archivé':''}${c.myrole==='co'?' · co-enseignant·e':''}</span><h3>${esc(c.title)}</h3><span class="meta">${nA[c.id]||0} affectation${(nA[c.id]||0)>1?'s':''}</span></a>`;

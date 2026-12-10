@@ -166,6 +166,12 @@ button.cell{font:inherit;color:inherit;cursor:pointer}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .recit{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:16px;line-height:1.6;min-height:120px}
 [data-anchor].annotated{outline:2px dashed var(--cog);outline-offset:4px;border-radius:6px}
+.acct{position:relative}
+#btnAcct{min-height:40px;padding:6px 12px;font-size:15px;background:var(--card)}
+.acctmenu{position:absolute;right:0;top:calc(100% + 6px);width:min(340px,92vw);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.16);padding:14px;z-index:40;color:var(--ink);font-size:15px;max-height:80vh;overflow:auto}
+.acctmenu h4{margin:14px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.acv{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;margin:0 0 6px;padding:8px 12px;background:var(--card)}
+.acv.on{border:2px solid var(--ink);padding:7px 11px}
 footer.app{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 30px;color:var(--mute);font-size:13.5px}
 @media(max-width:900px){.mod-wrap,.sheet,.syn,.login .cols,.cmp{grid-template-columns:minmax(0,1fr)}.mod-panel,.side{position:static;order:-1}.mod-case{grid-template-columns:minmax(0,1fr)}.mod-bar{display:flex;position:sticky;top:61px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;gap:8px;align-items:baseline;flex-wrap:wrap}.mod-bar b{font-family:"EB Garamond",Georgia,serif;font-size:20px}.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.savebar{top:0;position:static}}
 @media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opt{flex-direction:row;align-items:flex-start}.opt svg{width:40px;height:40px}.cell b{font-size:14px}.gt{grid-template-columns:5.2em repeat(3,minmax(0,1fr));gap:4px}.gt .r{font-size:12px}.taskhead{grid-template-columns:minmax(0,1fr)}.chip{width:100%}.who span{display:none}}
@@ -210,7 +216,7 @@ footer.app{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 30px;color:var
  <header class="top"><div class="topin">
   <a class="brand" href="#">Exercices</a>
   <nav class="nav" id="nav" aria-label="Navigation principale"></nav>
-  <div class="who"><span id="whoName"></span><button type="button" class="link" id="btnPreview" hidden>Quitter l’aperçu</button><a href="#profil" class="link" style="color:var(--rel)">Mon compte</a><button type="button" class="link" id="btnLogout">Déconnexion</button></div>
+  <div class="who"><button type="button" class="link" id="btnPreview" hidden>Quitter l’aperçu</button><div class="acct"><button type="button" id="btnAcct" aria-haspopup="true" aria-expanded="false"><span id="whoName"></span> ▾</button><div id="acctMenu" class="acctmenu" hidden role="dialog" aria-label="Compte et vue"></div></div><button type="button" class="link" id="btnLogout">Déconnexion</button></div>
  </div></header>
  <main id="main"></main>
  <footer class="app">Exercices, Lab-EDM · <a href="confidentialite.html">Données personnelles</a> · <button type="button" class="link" id="btnFeedback" style="font-size:13.5px">Signaler un problème ou une idée</button></footer>
