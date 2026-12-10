@@ -1,16 +1,16 @@
 // Données communes aux modules fondés sur la grille des agencements (STC) : cases, questions, pictogrammes, calcul.
 // Vocabulaire conforme aux décisions de décembre 2026.
 (function(){
-const MODES=['Procédural','Par spécification','Exploratoire'];
+const MODES=['Procédural','Déclaratif','Exploratoire'];
 const RELS=['Supervision','Délégation','Collégialité'];
-const COGS=['conscience mutuelle','typification','conceptualisation'];
+const COGS=['coordination sensible','typification','conceptualisation'];
 const CELLS=[
 [{n:'Orchestré',c:'supervision procédurale',d:'La manière de faire est établie et l’encadrement conduit les étapes en gardant la main sur les arbitrages.',e:'chaîne de montage, circuit du médicament, restauration rapide',a:[.2,1,.4]},
  {n:'De métier',c:'délégation procédurale',d:'La manière de faire est établie par la profession ; on confie la conduite à un professionnel qui arbitre et en répond.',e:'avis médical spécialisé, cabinet d’avocats, ébéniste restaurateur',a:[.3,1,.3]},
  {n:'Coutumier',c:'collégialité procédurale',d:'Une manière de faire établie, conduite ensemble selon des usages partagés.',e:'exploitation familiale, relève infirmière selon les usages du service, communauté de pratique',a:[1,.8,.1]}],
-[{n:'Piloté',c:'supervision par spécification',d:'Le résultat attendu est spécifié ; le commanditaire garde les arbitrages, par objectifs et indicateurs.',e:'plateforme de livraison, management par objectifs, centre d’appels',a:[.1,.4,1]},
- {n:'Par la commande',c:'délégation par spécification',d:'Le résultat attendu est spécifié ; on confie la réalisation à un prestataire qui arbitre dans le périmètre convenu et en répond.',e:'sous-traitance d’un lot de bâtiment, logiciel au forfait, traiteur pour un mariage',a:[.1,.4,1]},
- {n:'Partenarial',c:'collégialité par spécification',d:'Le résultat est défini et arbitré en commun entre partenaires qui répondent ensemble.',e:'groupement d’artisans sur un marché public, alliance, coentreprise',a:[.4,.3,1]}],
+[{n:'Piloté',c:'supervision déclarative',d:'Le résultat attendu est spécifié ; le commanditaire garde les arbitrages, par objectifs et indicateurs.',e:'plateforme de livraison, management par objectifs, centre d’appels',a:[.1,.4,1]},
+ {n:'Par la commande',c:'délégation déclarative',d:'Le résultat attendu est spécifié ; on confie la réalisation à un prestataire qui arbitre dans le périmètre convenu et en répond.',e:'sous-traitance d’un lot de bâtiment, logiciel au forfait, traiteur pour un mariage',a:[.1,.4,1]},
+ {n:'Partenarial',c:'collégialité déclarative',d:'Le résultat est défini et arbitré en commun entre partenaires qui répondent ensemble.',e:'groupement d’artisans sur un marché public, alliance, coentreprise',a:[.4,.3,1]}],
 [{n:'Inspiré',c:'supervision exploratoire',d:'Rien n’est fixé à l’avance ; une personne conduit l’exploration et arbitre chemin faisant.',e:'start-up autour de son fondateur, chef créatif, chorégraphe',a:[1,.2,.3]},
  {n:'D’exploration mandatée',c:'délégation exploratoire',d:'Rien n’est fixé à l’avance ; on confie l’exploration à un chercheur ou un artiste qui arbitre et en répond.',e:'laboratoire sur contrat de recherche, commande artistique ouverte, contrat doctoral',a:[.3,.5,1]},
  {n:'Par projet de conception',c:'collégialité exploratoire',d:'Rien n’est fixé à l’avance ; les partenaires explorent ensemble et arbitrent en commun.',e:'studio de jeu vidéo, agence de design, logiciel libre',a:[1,.1,.8]}]];
