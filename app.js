@@ -172,8 +172,11 @@ function setNav(cur){
  $('btnPreview').textContent=ME.is_test&&homeSession()?'Revenir à mon compte':'Quitter l’aperçu';
 }
 $('btnPreview').onclick=()=>{if(ME.is_test&&homeSession())return goHome();setView('');};
+let ROUTE_ID=0;
 async function route(){
+ const my=++ROUTE_ID;
  await flushWS();closeWS();
+ if(my!==ROUTE_ID)return;
  const h=location.hash.replace(/^#/,'');
  const main=$('main');main.innerHTML='<p class="note">Chargement…</p>';
  const m=h.match(/^([a-z]+)(?:-(.+))?$/)||[];
@@ -192,7 +195,7 @@ async function route(){
   else if(page==='admin'&&role()==='admin')await ADMIN.page(main,arg);
   else if(page==='invitation'||page==='inscription'){location.replace('#');}
   else main.innerHTML='<p>Page introuvable. <a href="#">Retour à l’accueil</a></p>';
- }catch(e){console.error(e);main.innerHTML=`<div class="banner err">Erreur : ${esc(errMsg(e))}</div><p><a href="#">Retour à l’accueil</a></p>`;}
+ }catch(e){if(my!==ROUTE_ID)return;console.error(e);main.innerHTML=`<div class="banner err">Erreur : ${esc(errMsg(e))}</div><p><a href="#">Retour à l’accueil</a></p>`;}
  window.scrollTo(0,0);
 }
 
@@ -394,7 +397,7 @@ async function profilePage(main){
 
 // ---------------- menu de comptes : vue (admin, enseignant, élève) et comptes élèves de test ----------------
 function homeSession(){try{return JSON.parse(localStorage.getItem('exHome')||'null');}catch(e){return null;}}
-function setView(v){VIEW=v;PREVIEW=v==='eleve';try{sessionStorage.setItem('exView',v);}catch(e){}closeAcct();location.hash=v==='eleve'?'#':'#cours';route();}
+function setView(v){VIEW=v;PREVIEW=v==='eleve';try{sessionStorage.setItem('exView',v);}catch(e){}closeAcct();const h=v==='eleve'?'':'#cours';if(location.hash===h||(h===''&&location.hash==='#'))route();else location.hash=h||'#';}
 async function goHome(){
  const h=homeSession();if(!h)return;await flushWS();closeWS();
  const {error}=await sb.auth.setSession({access_token:h.access_token,refresh_token:h.refresh_token});
