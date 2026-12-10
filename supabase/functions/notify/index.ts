@@ -66,7 +66,8 @@ Deno.serve(async (req) => {
   try {
     if (kind === "invitations") {
       const ids: string[] = (body.ids || []).slice(0, 200);
-      const { data: invs } = await db.from("invitations").select("*").in("id", ids).is("used_at", null);
+      // invitations en attente, ou adressées à un compte existant (inscription directe, marquée utilisée à l'instant)
+      const { data: invs } = await db.from("invitations").select("*").in("id", ids).or(`used_at.is.null,used_at.gt.${new Date(Date.now() - 10 * 60000).toISOString()}`);
       for (const inv of invs || []) {
         if (inv.invited_by !== me.id && !isAdmin && !(inv.class_id && await teachesClass(inv.class_id))) continue;
         const ci = inv.class_id ? await classInfo(inv.class_id) : { classe: "", cours: "Exercices" };
