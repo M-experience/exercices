@@ -126,12 +126,12 @@ function mount(el,ctx){
  let tab=0,fro=null;
  const dis=ro?'disabled':'';
  const empty=()=>cur.tasks.every(t=>t.a.every(x=>x.o===null))&&!cur.desc;
- el.innerHTML=`<div class="compo"><div class="mod-case" data-anchor="cas"><div><label class="f" for="cpName">Nom du cas</label><input id="cpName" data-f="name" value="${esc(cur.name)}" ${ro||set.cas_impose?'disabled':''}></div><div><label class="f" for="cpDesc">L’organisation en quelques lignes</label><textarea id="cpDesc" data-f="desc" rows="2" ${dis}>${esc(cur.desc)}</textarea></div></div>
+ el.innerHTML=`<div class="compo"><div class="mod-case" data-anchor="cas"><div><label class="f" for="cpName">Nom du cas</label><input id="cpName" data-f="name" value="${esc(cur.name)}" ${ro||set.cas_impose?'disabled':''}></div><div><label class="f" for="cpDesc">L’organisation en quelques lignes</label><textarea id="cpDesc" data-f="desc" rows="4" ${dis}>${esc(cur.desc)}</textarea></div></div>
  ${!ro&&set.exemple!==false?`<p class="row" id="cpExRow" ${empty()?'':'hidden'}><button type="button" id="cpEx">Partir de l’exemple de la PME de rénovation</button><span class="note">Remplit le cas avec un exemple commenté, que vous pourrez modifier.</span></p>`:''}
  <nav class="tabs" role="tablist" id="cpTabs"></nav><div id="cpMain"></div></div>`;
  const $=id=>el.querySelector('#'+id);
  function tabs(){
-  $('cpTabs').innerHTML=cur.tasks.map((t,i)=>{const s=score(t.a.map(x=>x.o));return `<button type="button" class="tab" role="tab" aria-selected="${tab===i}" data-tab="${i}">${esc(t.name||'Tâche '+(i+1))} <small>${s.n?esc(s.cell.n):'à décrire'}</small></button>`;}).join('')+`<button type="button" class="tab" role="tab" aria-selected="${tab===-1}" data-tab="-1">Composite global</button>`;
+  $('cpTabs').innerHTML=cur.tasks.map((t,i)=>{const s=score(t.a.map(x=>x.o));return `<button type="button" class="tab" role="tab" aria-selected="${tab===i}" data-tab="${i}" title="${esc(t.name||'Tâche '+(i+1))}"><span class="tn">${esc(t.name||'Tâche '+(i+1))}</span> <small>${s.n?esc(s.cell.n):'à décrire'}</small></button>`;}).join('')+`<button type="button" class="tab" role="tab" aria-selected="${tab===-1}" data-tab="-1">Composite global</button>`;
  }
  function taskBox(ti){
   const s=score(cur.tasks[ti].a.map(x=>x.o)),miss=shownQ().filter(i=>cur.tasks[ti].a[i].o===null).length;
