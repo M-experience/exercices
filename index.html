@@ -148,7 +148,20 @@ button.cell{font:inherit;color:inherit;cursor:pointer}
 .meter i{display:block;height:100%;background:var(--cog);transition:width .35s}
 .alert{border-left:4px solid var(--cog);background:color-mix(in srgb,var(--cog) 9%,var(--bg));padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0;font-size:15px}
 .tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13.5px;margin:2px 4px 2px 0;white-space:nowrap}
-.train{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.train{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.train-h{margin:0 0 8px;font-size:20px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.seg button{border-radius:999px}
+.seg button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.casedesc{margin:8px 0;font-size:15px;line-height:1.5;max-width:80ch}
+.casedesc:empty{display:none}
+.demo-banner{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--rel) 12%,var(--bg));border:1px solid var(--rel);border-radius:10px;padding:10px 14px;margin:10px 0}
+.demo-banner.flash{animation:demoflash .6s}
+@keyframes demoflash{50%{background:color-mix(in srgb,var(--rel) 30%,var(--bg))}}
+.cle.demo .opt{cursor:default}
+.cle-tools{margin:6px 0}
+.cle.demo .cle-tools{display:none}
+button.danger{border-color:var(--cog);color:var(--cog)}
 .train summary{cursor:pointer;font-weight:600}
 .trainexp{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
 .trainexp p{margin:6px 0}
@@ -232,9 +245,9 @@ footer.app{max-width:1360px;margin:0 auto;padding:0 max(3vw,14px) 30px;color:var
 <div id="toast" hidden role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=15"></script>
-<script src="modules/common.js?v=15"></script>
-<script src="app.js?v=15"></script>
-<script src="teacher.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="modules/common.js?v=16"></script>
+<script src="app.js?v=16"></script>
+<script src="teacher.js?v=16"></script>
 </body>
 </html>
